@@ -1,3 +1,4 @@
+# 🧠BashBard
 ### *The Intelligent PTY Terminal for Developers, Engineers, and Security Experts*
 
 <img width="1205" height="444" alt="BashBard Logo" src="https://github.com/user-attachments/assets/257d3564-18c8-46ca-a1bb-7134a9662cec" />
