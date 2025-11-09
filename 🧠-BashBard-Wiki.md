@@ -1,8 +1,6 @@
-# 🧠 BashBard Wiki  
 ### *The Intelligent PTY Terminal for Developers, Engineers, and Security Experts*
 
-<img width="1406" height="445" alt="BashBard Logo" src="https://github.com/user-attachments/assets/aa436fbd-46c1-4af1-bdd8-2bee20d57004" />
-
+<img width="1205" height="444" alt="BashBard Logo" src="https://github.com/user-attachments/assets/257d3564-18c8-46ca-a1bb-7134a9662cec" />
 
 > **BashBard is not a chat overlay. It’s a full AI-native terminal.**
 
