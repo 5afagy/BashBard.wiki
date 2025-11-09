@@ -331,7 +331,7 @@ class OllamaProvider:
 
 **Author:** [Khafagy](https://github.com/5afagy)  
 **Co-Developer:** Naggar  
-**License:** [MIT](https://opensource.org/licenses/MIT)
+**License:** [Apache 2.0](https://opensource.org/licenses/Apache-2.0)
 
 > Built with ❤️ by Khafagy & Naggar  
 
