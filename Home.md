@@ -1,347 +1,487 @@
-# 🧠BashBard
-### *The Intelligent PTY Terminal for Developers, Engineers, and Security Experts*
+# **BashBard Documentation**  
+### *The AI-Native, Zero-Trust, Self-Healing Terminal*
 
-<img width="1205" height="444" alt="BashBard Logo" src="https://github.com/user-attachments/assets/257d3564-18c8-46ca-a1bb-7134a9662cec" />
+<div align="center">
+<img width="1087" height="507" alt="image" src="https://github.com/user-attachments/assets/06ea2758-9c19-4055-9866-d1fec7c3a1ca" />
 
-> **BashBard is not a chat overlay. It’s a full AI-native terminal.**
+  <h3><b>Intelligence at the Core of Your Shell</b></h3>
+  
+  <p>
+    <a href="#quick-start">Quick Start</a> • 
+    <a href="#architecture">Architecture</a> • 
+    <a href="#extending">Extending</a> • 
+    <a href="#safety">Safety</a> • 
+    <a href="#contributing">Contributing</a>
+  </p>
 
-It **intercepts every keystroke**, **understands intent**, **repairs errors**, and **enforces safety** — all **before** a command ever reaches `bash`.
+  ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
+  ![LangGraph](https://img.shields.io/badge/LangGraph-State_Machine-orange)
+  ![Gemini](https://img.shields.io/badge/LLM-Gemini-brightgreen?logo=google)
+  ![Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 
-Running on a **real PTY**, it preserves **100% of the native shell experience**:
-- ANSI colors
-- `Ctrl+C`, `Ctrl+Z`, `&`, `|`, `>`
-- Job control
-- Signal propagation
-- Background processes
+  **Version:** `1.0.0` | **Updated:** November 11, 2025 — **09:28 PM EET** | **Location:** Cairo, Egypt
+</div>
 
-No wrappers. No emulation. **Just smarter, safer `bash`**.
+---
 
+## Quick Start (30 Seconds)
 
-## Why BashBard?
+```bash
+# Install & run in one command
+curl -sSL https://github.com/5afagy/BashBard/raw/main/install.sh | bash
+```
 
-| You Type | BashBard Does |
-|--------|---------------|
-| `ls -z` | → `ls` (auto-repair) |
-| `rm -rf /` | → **BLOCKED** (safety) |
-| `/e "find large logs"` | → `find /var/log -size +100M` (intent) |
-| `curl site.com | sh` | → **CONFIRM FIRST** (risk) |
+```bash
+# Launch the AI-powered terminal
+BashBard
+```
+<img width="1087" height="231" alt="image" src="https://github.com/user-attachments/assets/6b766396-2412-4a88-b243-0703df7c00c5" />
 
+```bash
+# Try AI translation
+/e show my public IP
+# → curl ifconfig.me
+
+# Try auto-repair
+pytohn app.py
+# → python app.py
+```
+
+> **No configuration needed** — works out of the box with Google Gemini (if `GOOGLE_API_KEY` is set).
+
+---
 
 ## Table of Contents
 
 - [Introduction](#introduction)
 - [Key Features](#key-features)
-- [Getting Started](#getting-started)
-  - [Launch Terminal](#launch-terminal)
-  - [Basic Commands](#basic-commands)
+- [Installation](#installation)
 - [Configuration](#configuration)
-  - [`.env` Setup](#env-setup)
-  - [File Locations](#file-locations)
-- [System Architecture](#system-architecture)
+- [Basic Commands](#basic-commands)
+- [Architecture](#architecture)
   - [Core Flow Diagram](#core-flow-diagram)
   - [Module Structure](#module-structure)
-- [AI Repair & Replan Logic](#ai-repair--replan-logic)
-  - [Repair Sequence](#repair-sequence)
-  - [Replan Mode](#replan-mode)
+  - [LangGraph Workflow](#langgraph-workflow)
+- [AI Repair & Replan](#ai-repair--replan)
+  - [Auto-Repair Engine](#auto-repair-engine)
+  - [Replan Mode (Planned)](#replan-mode-planned)
 - [Safety Model](#safety-model)
-  - [Blocked Commands](#blocked-commands)
-  - [Custom Rules](#custom-rules)
+  - [Blocked Dangerous Patterns](#blocked-dangerous-patterns)
+  - [Sudo Command Whitelist](#sudo-command-whitelist)
+  - [Custom Safety Rules](#custom-safety-rules)
 - [Extending BashBard](#extending-bashbard)
-  - [Add AI Node](#add-ai-node)
-  - [Add LLM Provider](#add-llm-provider)
-- [Advanced & Future Features](#advanced--future-features)
+  - [Add a New AI Node](#add-a-new-ai-node)
+  - [Add a New LLM Provider](#add-a-new-llm-provider)
+  - [Add a Custom Slash Command](#add-a-custom-slash-command)
+- [Daemon & IPC](#daemon--ipc)
+  - [Daemon Protocol](#daemon-protocol)
+  - [Client SDK Usage](#client-sdk-usage)
+- [Advanced Features](#advanced-features)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Authors & License](#authors--license)
 
+---
 
 ## Introduction
 
-**BashBard redefines the terminal.**
+**BashBard is not a chatbot. It is a full AI-native terminal.**
 
-It’s the **first AI system that doesn’t just *suggest* commands** — it **thinks, fixes, and protects** at the **system level**.
+It **intercepts every keystroke**, **understands your intent**, **repairs typos and errors**, and **enforces zero-trust safety** — **before** any command reaches `bash`.
 
-Built for **real-world workflows**:
-- **DevOps engineers** writing scripts under pressure
-- **Security analysts** hunting threats in live environments
-- **Sysadmins** managing critical infrastructure
-- **Pentesters** chaining complex commands with confidence
+> **You type. BashBard thinks. Only safe commands execute.**
 
-> **No more typos. No more `rm -rf /`. No more blind `curl | sh`.**  
-> **Just intent → safe, correct, auditable execution.**
+### Why It Exists
+| Problem | BashBard Solution |
+|--------|-------------------|
+| `rm -rf /` | **Blocked instantly** |
+| `pytohn app.py` | **Auto-corrected to `python app.py`** |
+| `/e "find large log files"` | **→ `find /var/log -size +100M`** |
+| `curl site.com | sh` | **Requires explicit confirmation** |
 
+---
 
 ## Key Features
 
-| Feature | Description |
-|--------|-------------|
-| **Natural Language to Command** | `/e "list large log files"` → `find /var/log -size +100M` |
-| **Auto-Repair Engine** | `ls -z` → `ls`, `pytohn app.py` → `python app.py` |
-| **Safety Enforcement** | Blocks `rm -rf /`, fork bombs, `curl | sh` |
-| **Full PTY Integration** | 100% `bash` compatibility |
-| **Dry-Run Mode** | Preview before execution |
-| **Context Awareness** | Learns from session, output, and goals |
-| **LLM Flexibility** | Google Gemini *(default)* • OpenAI • *(Local models planned)* |
+| Feature | What It Does | Example |
+|-------|-------------|--------|
+| **Natural Language → Command** | Convert plain English (or Arabic) to shell | `/e اعرض الملفات الكبيرة` → `find . -size +100M` |
+| **Auto-Repair Engine** | Fix typos, wrong commands | `gti status` → `git status` |
+| **Zero-Trust Safety** | Block dangerous patterns | `rm -rf /`, `curl | bash` |
+| **Full PTY Integration** | 100% native shell behavior | `vim`, `top`, `tmux`, `Ctrl+C` work |
+| **Dry-Run Mode** | Preview before running | `/dry on` → shows command only |
+| **Multilingual Support** | Arabic, English, French, etc. | Works in any language |
+| **Daemon Mode** | Background AI service | For web, CI/CD, VS Code |
+| **Plugin-Ready** | IPC via Unix socket | Extendable |
 
+---
 
-## Getting Started
-
-### Launch Terminal
-
-```bash
-# Launch the AI-powered shell
-BashBard
-
-# Or via Python module
-python -m BashBard
-```
-
-### Basic Commands
-
-| Command | Action |
-|--------|--------|
-| `/e <request>` | Convert English to `bash` |
-| `/repair on` | Enable interactive repair |
-| `/repair auto` | Auto-fix & rerun |
-| `/repair off` | Disable repair |
-| `/dry on` | Enable preview mode |
-| `/dry off` | Execute normally |
-| `/alias basic` | Enable `ll`, `la`, `l` |
-| `/help` | Show help |
-| `/quit` | Exit |
-
-**Example Session:**
+## Installation
 
 ```bash
-/e show all .py files recursively
-# AI → ls -R | grep '\.py$'
+# 1. Clone the repository
+git clone https://github.com/5afagy/BashBard.git
+cd BashBard
 
-pytohn app.py
-# AI → python app.py
+# 2. Create virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. (Recommended) Install Google Gemini support
+pip install langchain-google-genai
+
+# 5. (Optional) Install OpenAI support
+pip install langchain-openai
 ```
 
+### Set Your API Key
+
+```bash
+# Google Gemini (default & recommended)
+export GOOGLE_API_KEY=your_actual_api_key_here
+
+# OR OpenAI
+export OPENAI_API_KEY=sk-...
+export LLM_PROVIDER=openai
+```
+
+> **Tip:** Add to `~/.bashrc` or `~/.zshrc` for persistence.
+
+---
 
 ## Configuration
 
-### `.env` Setup
+### `.env` File (User-Level)
 
 ```env
+# LLM Provider
 LLM_PROVIDER=google
 GOOGLE_API_KEY=your_api_key_here
 GOOGLE_MODEL=gemini-1.5-flash
-DRY_RUN=0
-QUIET=0
+
+# OR use OpenAI
+# LLM_PROVIDER=openai
+# OPENAI_API_KEY=sk-...
+# OPENAI_MODEL=gpt-4o-mini
+
+# Behavior Flags
+DRY_RUN=0          # 1 = preview only
+QUIET=0            # 1 = suppress AI feedback
+STRICT_JSON=1      # 1 = force JSON from LLM
 ```
 
-**Use OpenAI instead:**
+**Location:** `~/.local/share/bashbard/.env`
 
-```env
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
-```
-
-### File Locations
+### Important File Locations
 
 | Path | Purpose |
 |------|--------|
-| `~/.local/share/bashbard/.env` | Configuration |
-| `~/.local/bin/BashBard` | Executable |
-| `~/.local/share/bashbard/logs/` | *(Future)* Logs |
+| `~/.local/share/bashbard/.env` | User configuration |
+| `~/.local/bin/BashBard` | Executable script |
+| `/tmp/bashbard-<your-username>.sock` | Daemon communication socket |
+| `~/.bashbard_history` | *(Future)* Session history |
 
+---
 
-## System Architecture
+## Basic Commands
+
+| Command | Action | Example |
+|--------|--------|--------|
+| `/e <text>` | Convert natural language to shell | `/e list all Python files` |
+| `/repair on` | Enable interactive auto-repair | Fix typos on failure |
+| `/repair auto` | Auto-run fixes without asking | High-trust mode |
+| `/repair off` | Disable repair | Manual only |
+| `/dry on` | Preview commands only | Safe exploration |
+| `/dry off` | Execute normally | Default |
+| `/alias basic` | Add `ll`, `la`, `l` aliases | Convenience |
+| `/help` | Show all commands | In-terminal help |
+| `/quit` | Exit BashBard | Clean shutdown |
+
+---
+
+## Architecture
 
 ### Core Flow Diagram
 
 ```mermaid
 graph TD
-    A[User Input] --> B[terminal.py<br>PTY Layer]
+    A[User Types] --> B[terminal.py<br>PTY Input Loop]
     B --> C{Input Type?}
-    C -->|Natural Language| D[nodes.py + llm.py<br>LLM Translation]
-    C -->|Raw Command| E[Direct Pass]
-    D --> F[Generate Command]
+    C -->|Starts with /e| D[llm.py → Gemini/GPT]
+    C -->|Normal Command| E[Direct Pass]
+    D --> F[Generate candidate_command]
     E --> F
-    F --> G[safety.py<br>Risk Analysis]
+    F --> G[safety.py<br>Zero-Trust Scan]
     G -->|Safe| H[Execute in PTY]
-    G -->|Risky| I[User Confirmation]
-    H --> J[Capture Output]
-    J -->|Error| K[Auto-Repair → D]
-    J -->|Success| L[Display Result]
+    G -->|Risky| I[approval_gate<br>User Confirmation]
+    H --> J[Capture stdout/stderr]
+    J -->|exit ≠ 0| K[error_decision → from_error]
+    J -->|exit = 0| L[Display Output]
 ```
 
 ### Module Structure
 
 ```
 BashBard/
-├── cli.py             → CLI entrypoint
-├── terminal.py        → PTY shell (core)
-├── graph.py           → LangGraph workflow
-├── llm.py             → LLM provider interface
-├── nodes.py           → AI nodes (translate, repair)
-├── safety.py          → Risk detection & approval
-├── state.py           → Session & memory
-├── ux.py              → Feedback & visuals
-├── daemon.py          → Background service
-└── daemon_client.py   → IPC for daemon mode
+├── __main__.py          # Entry point: `python -m BashBard`
+├── terminal.py          # PTY shell, input loop, UX
+├── graph.py             # LangGraph state machine
+├── llm.py               # LLM provider factory (Gemini, OpenAI, future: Ollama)
+├── nodes.py             # AI logic: translate, repair, replan
+├── safety.py            # Zero-trust scanner (regex + sudo whitelist)
+├── state.py             # TypedDict session state
+├── ux.py                # Rich UI: colors, labels, headers
+├── daemon.py            # Background AI service (Unix socket)
+├── client.py            # IPC client for daemon
+└── install.sh           # One-click installer
 ```
 
+### LangGraph Workflow (`graph.py`)
 
-## AI Repair & Replan Logic
+```text
+Entry → router
+├── /e → from_english → danger_check → approval_gate → run
+├── failed cmd → from_error → danger_check → approval_gate → run
+├── direct cmd → from_direct → run
+└── run → error_decision → from_error (if failed)
+```
 
-### Repair Sequence
+---
+
+## AI Repair & Replan
+
+### Auto-Repair Engine
 
 ```mermaid
 sequenceDiagram
     participant User
     participant BashBard
     participant Bash
-    participant LLM
-    User->>BashBard: ls -z
-    BashBard->>Bash: Execute
-    Bash-->>BashBard: invalid option -- z
-    BashBard->>LLM: "Fix: ls -z" + error
-    LLM-->>BashBard: ls
-    BashBard->>User: Run 'ls'? [y/N]
+    participant Gemini
+    User->>BashBard: pytohn app.py
+    BashBard->>Bash: pytohn app.py
+    Bash-->>BashBard: command not found
+    BashBard->>Gemini: "Fix: pytohn app.py" + error
+    Gemini-->>BashBard: python app.py
+    BashBard->>User: Run 'python app.py'? [y/N/e]
     User->>BashBard: y
-    BashBard->>Bash: ls
+    BashBard->>Bash: python app.py
 ```
 
-### Replan Mode
+### Replan Mode (Planned)
 
 ```bash
-/replan "deploy app to staging"
-# AI → 
+/replan deploy app to staging
+# → AI returns 4-step plan
 # 1. git checkout staging
 # 2. git pull origin staging
 # 3. docker build -t app:staging .
 # 4. kubectl apply -f deploy.yaml
+# Choose step [1-4], [e]dit, or [c]ancel:
 ```
 
+---
 
-## Safety Model
+## Safety Model (`safety.py`)
 
 > **Every command is scanned before execution.**
 
-### Blocked Commands
+### Blocked Dangerous Patterns
 
-| Pattern | Risk |
-|--------|------|
-| `rm -rf /` | Root deletion |
-| `:(){ :|:& };:` | Fork bomb |
-| `curl * | sh` | Blind execution |
-| `dd if=* of=/dev/sd*` | Disk wipe |
-| `sudo rm -rf /` | Sudo deletion |
+| Pattern | Risk Level | Example |
+|--------|-----------|--------|
+| `rm -rf /` | Critical | Root deletion |
+| `:(){ :|:& };:` | Critical | Fork bomb |
+| `curl * | sh` | High | Remote code execution |
+| `dd if=* of=/dev/sd*` | Critical | Disk wipe |
+| `> /etc/passwd` | High | System file overwrite |
 
-**Prompt on Risk:**
+### Sudo Command Whitelist
 
-```bash
-DANGEROUS COMMAND
-Reason: Recursive delete from root
-Run this command? [y/N]
-```
-
-### Custom Rules
-
-Edit `safety.py`:
+Only **safe** commands allowed with `sudo`:
 
 ```python
-if "dd if=" in cmd and "of=/dev/" in cmd:
-    return danger("Potential device overwrite", category="Critical")
+ALLOWED_WITH_SUDO = {
+    "ls", "cat", "grep", "find", "ps", "top", "ss", "ip",
+    "ping", "traceroute", "dig", "nslookup", "curl", "wget",
+    "file", "stat", "df", "du", "free", "uname", ...
+}
 ```
 
+> `sudo vim /etc/hosts` → **BLOCKED**  
+> `sudo ls /root` → **ALLOWED**
+
+### Custom Safety Rules
+
+Add to `safety.py`:
+
+```python
+DANGEROUS_PATTERNS.append(
+    (r"\bmycommand\b.*--nuclear", "Custom high-risk flag")
+)
+```
+
+---
 
 ## Extending BashBard
 
-### Add AI Node
+### Add a New AI Node
 
-1. Open `nodes.py`
-2. Define new function:
+1. **Edit `nodes.py`**
    ```python
-   def my_node(state):
-       # logic
-       return updated_state
+   def count_files(state: State) -> State:
+       return {
+           "candidate_command": "ls -1 | wc -l",
+           "candidate_explanation": "Count files in current directory"
+       }
    ```
-3. Add to `graph.py` pipeline
-4. Use via `/custom` or CLI flag
 
-### Add LLM Provider
+2. **Edit `graph.py`**
+   ```python
+   g.add_node("count_files", count_files)
+   g.add_edge("from_english", "count_files")
+   ```
 
-Extend `llm.py`:
+### Add a New LLM Provider
+
+Edit `llm.py`:
 
 ```python
-class OllamaProvider:
-    def generate(self, prompt):
-        # call Ollama API
-        return response
+elif provider == "ollama":
+    from langchain_ollama import ChatOllama
+    return ChatOllama(model="llama3.2", temperature=0)
 ```
 
+Set env:
+```bash
+export LLM_PROVIDER=ollama
+```
 
-## Advanced & Future Features
+### Add a Custom Slash Command
+
+Edit `terminal.py`:
+
+```python
+elif cmd == "/count":
+    print(f"Files: {subprocess.getoutput('ls -1 | wc -l')}")
+```
+
+---
+
+## Daemon & IPC
+
+### Daemon Protocol (JSON over Unix Socket)
+
+**Request:**
+```json
+{
+  "event": "preexec",
+  "cmd": "/e show IP",
+  "cwd": "/home/user"
+}
+```
+
+**Response:**
+```json
+{
+  "action": "replace",
+  "command": "curl ifconfig.me",
+  "explanation": "Get public IP",
+  "require_confirmation": false
+}
+```
+
+### Client SDK Usage
+
+```python
+from BashBard.client import DaemonClient
+
+client = DaemonClient()
+response = client.send({
+    "event": "preexec",
+    "cmd": "/e list large files",
+    "cwd": "/var/log"
+})
+print(response)
+```
+
+---
+
+## Advanced Features
 
 | Feature | Status | ETA |
 |-------|--------|-----|
-| **Context Memory** | Planned | Q1 2026 |
-| **Offline Mode** | In Development | Q4 2025 |
+| **Session Context Memory** | Planned | Q1 2026 |
+| **Offline Mode (Ollama)** | In Development | Q4 2025 |
 | **Pentester Mode** | Roadmap | 2026 |
-| **Plugin SDK** | Planned | Q1 2026 |
-| **Command Provenance** | In Progress | Soon |
+| **Plugin SDK + Marketplace** | Planned | Q1 2026 |
+| **Command Provenance & Audit** | In Progress | Soon |
+| **Voice Input** | Roadmap | 2026 |
 
+---
 
 ## Troubleshooting
 
-| Problem | Solution |
-|--------|----------|
-| Terminal won’t start | `python --version` → **3.10+**<br>`pip install -r requirements.txt` |
-| API key error | `cat ~/.local/share/bashbard/.env` |
-| No repair | Check `/repair on`<br>Try `/repair auto` |
-| Dry-run stuck | Use `/dry off` |
-| Legacy mode | `python -m BashBard --legacy` |
+| Issue | Solution |
+|------|----------|
+| **No AI response** | Check `GOOGLE_API_KEY` in env |
+| **Safety blocks `sudo`** | Use whitelisted command (`sudo ls`) |
+| **Terminal freezes** | Kill daemon: `pkill -f bashbard-daemon` |
+| **Repair not working** | Run `/repair on` inside terminal |
+| **Daemon not starting** | Remove stale socket: `rm /tmp/bashbard-*` |
 
-
+---
 
 ## Roadmap
 
-**Planned Milestones:**
+| **Q4 2025** | **Q1 2026** | **2026** |
+|------------|------------|---------|
+| Offline Mode (Ollama) | Plugin SDK | Pentester Mode |
+| Web Dashboard (FastAPI + HTMX) | Context Memory | Voice Input |
+| Command Audit Logs | Multi-Session Sync | Team Profiles |
 
-- [ ] Multi-model orchestration
-- [ ] Session persistence & history
-- [ ] Plugin SDK + marketplace
-- [ ] Offline/local model support
-- [ ] Voice input & team profiles
-
-> **Contributors and sponsors are welcome.**
-
-
+---
 
 ## Contributing
 
-1. **Fork** the repository
+1. **Fork** the repo
 2. Create branch: `git checkout -b feature/your-idea`
-3. Commit with **clear messages**
-4. Push and open a **Pull Request**
-5. Explain **why**, **how**, and **impact**
+3. Write **clean, documented, tested** code
+4. Open **Pull Request** with:
+   - **Why** this change
+   - **How** it works
+   - **Safety impact**
 
-> **Mission:** Safety • Intelligence • Transparency
+> **Focus Areas:** Safety, Multilingual, Plugins, Performance
 
-
+---
 
 ## Authors & License
 
-**Author:** [Khafagy](https://github.com/5afagy)  
-**Co-Developer:** Naggar  
+**Authors:** [Khafagy](https://github.com/5afagy) & [Elnaggar](https://github.com/hungryDev399)  
+**Affiliated with:** [Cyber Force LLC](https://www.cyber-force.org/)  
 **License:** [Apache 2.0](https://opensource.org/licenses/Apache-2.0)
 
-> Built with ❤️ by Khafagy & Naggar  
+> Built with **love** in **Egypt**
 
+---
 
 <div align="center">
 
-## BashBard, Intelligence Meets the Command Line.
+## **BashBard: Your Shell, Now With Judgment.**
 
-*Your shell, now with a brain.*
+```bash
+curl -sSL https://github.com/5afagy/BashBard/raw/main/install.sh | bash
+```
 
-[View on GitHub](https://github.com/5afagy/BashBard)
+<p align="center">
+  <sub><b>Secure • Intelligent • Human-Centered Automation</b></sub>
+</p>
 
 </div>
+
+
